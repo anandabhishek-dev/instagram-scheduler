@@ -1,0 +1,13 @@
+
+venv/
+.venv/
+instagram_browser_profile/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.session
+.DS_Store

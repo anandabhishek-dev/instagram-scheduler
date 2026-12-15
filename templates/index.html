@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Message Scheduler</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>Instagram Scheduler</h1>
+            <p>Schedule your messages with ease.</p>
+        </header>
+
+        <section class="form-section">
+
+            <h2>Schedule a New Message</h2>
+
+            {% with messages_list = get_flashed_messages() %}
+                {% for msg in messages_list %}
+                    <p class="notification">{{ msg }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <form action="/schedule" method="POST">
+
+                <label>Instagram Username</label>
+                <input
+                    type="text"
+                    name="recipient"
+                    placeholder="Enter Instagram username"
+                    required
+                >
+
+                <label>Your Message</label>
+                <textarea
+                    name="message"
+                    placeholder="Write your message..."
+                    rows="5"
+                    required
+                ></textarea>
+
+                <label>Schedule Date & Time</label>
+                <input
+                    type="datetime-local"
+                    name="scheduled_time"
+                    required
+                >
+
+                <button type="submit">
+                    Schedule Message
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="messages-section">
+
+            <h2>Scheduled Messages</h2>
+
+            <div class="message-list">
+
+                {% for item in messages %}
+
+
+                        
+                    <div class="message-card">
+
+                        <h3>@{{ item[1] }}</h3>
+
+                        <p>{{ item[2] }}</p>
+
+                        <small>Scheduled: {{ item[3] }}</small>
+
+                        <span class="status">{{ item[4] }}</span>
+
+                        {% if item[4] == 'Pending' %}
+
+                        <details class="edit-section">
+
+                            <summary>Edit Message</summary>
+
+                            <form action="/edit/{{ item[0] }}" method="POST">
+
+                                <label>Instagram Username</label>
+                                <input
+                                    type="text"
+                                    name="recipient"
+                                    value="{{ item[1] }}"
+                                    required
+                                >
+
+                                <label>Message</label>
+                                <textarea
+                                    name="message"
+                                    rows="3"
+                                    required
+                                >{{ item[2] }}</textarea>
+
+                                <label>Schedule Date & Time</label>
+                                <input
+                                    type="datetime-local"
+                                    name="scheduled_time"
+                                    value="{{ item[3][:16] }}"
+                                    required
+                                >
+
+                                <button type="submit">Save Changes</button>
+
+                            </form>
+
+                            <form
+                                action="/delete/{{ item[0] }}"
+                                method="POST"
+                                onsubmit="return confirm('Delete this scheduled message?')"
+                            >
+                                <button type="submit" class="delete-button">
+                                    Delete Message
+                                </button>
+                            </form>
+
+                        </details>
+
+                        {% endif %}
+
+                    </div>
+
+
+                {% else %}
+
+                    <p class="empty">
+                        No messages scheduled yet.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>
